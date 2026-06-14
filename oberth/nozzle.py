@@ -139,7 +139,7 @@ class MethodOfCharacteristics:
         # avoids duplicating static origin coordinates, and halves the JSON payload size.
         self.mesh_array = self.contour_array[indices]
 
-        return self.wall_contour
+        return self.contour_array
 
     def plot_mesh(self):
         """

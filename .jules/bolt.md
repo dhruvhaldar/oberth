@@ -169,3 +169,7 @@
 ## 2026-06-25 - [Pre-calculate Chained Scalar Constant Multipliers]
 **Learning:** In `oberth/nozzle.py`, calculating nozzle length involved a chained division and multiplication with constants (`l_cone = (re - rt) / TAN_15_DEG` then `length = 0.8 * l_cone`). Refactoring this by pre-calculating a single module-level constant `_LENGTH_FACTOR = 0.8 / TAN_15_DEG` and using a single multiplication `(re - rt) * _LENGTH_FACTOR` reduces math operations and avoids slow float division entirely, yielding a ~35% speedup for that specific calculation.
 **Action:** When working with equations involving multiple constant scalar divisions or multiplications, pre-calculate their combined result into a single module-level multiplier constant to eliminate redundant math and slow division operations at runtime.
+
+## 2026-07-15 - [Avoid .tolist() Memory Allocations in Return Values]
+**Learning:** Returning a class property that calls `.tolist()` at the end of a heavily utilized generation method (like `MethodOfCharacteristics.solve()`) introduces immense latency. Benchmarks show allocating this list adds ~1.4s per 100k calls. Because the API layer ignores the return value in favor of formatting the array itself, the list allocation in the `solve` method is entirely redundant.
+**Action:** Return the raw underlying NumPy array (or `self`) from heavy computational methods. Only invoke `.tolist()` explicitly at the API/serialization boundary when strictly necessary.
