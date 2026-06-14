@@ -43,4 +43,7 @@ _PROPELLANTS_LOOKUP.update({
 
 def get_propellant(name):
     """Retrieves propellant properties by name (case-insensitive)."""
-    return _PROPELLANTS_LOOKUP.get(name.upper())
+    try:
+        return _PROPELLANTS_LOOKUP[name]
+    except KeyError:
+        return _PROPELLANTS_LOOKUP.get(name.upper())
