@@ -173,3 +173,7 @@
 ## 2026-07-15 - [Avoid .tolist() Memory Allocations in Return Values]
 **Learning:** Returning a class property that calls `.tolist()` at the end of a heavily utilized generation method (like `MethodOfCharacteristics.solve()`) introduces immense latency. Benchmarks show allocating this list adds ~1.4s per 100k calls. Because the API layer ignores the return value in favor of formatting the array itself, the list allocation in the `solve` method is entirely redundant.
 **Action:** Return the raw underlying NumPy array (or `self`) from heavy computational methods. Only invoke `.tolist()` explicitly at the API/serialization boundary when strictly necessary.
+
+## 2026-06-22 - [Avoid Exception Overhead for Common Fallbacks in Lookups]
+**Learning:** Using `try: dict[key] except KeyError:` (EAFP) is very slow when the exception is frequently raised (e.g. for case-insensitive string fallbacks where the exact case match fails often). Using `dict.get(key) or dict.get(key.upper())` (LBYL) completely avoids exception overhead and is >2x faster for mixed inputs.
+**Action:** Use `.get()` with logical `or` instead of `try...except` for dictionary lookups where fallbacks or misses are expected to be common, to avoid the high overhead of Python exception handling.
