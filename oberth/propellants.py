@@ -43,6 +43,7 @@ _PROPELLANTS_LOOKUP.update({
 
 def get_propellant(name):
     """Retrieves propellant properties by name (case-insensitive)."""
-    # Performance Optimization: Using dict.get() with an `or` fallback avoids the overhead of
-    # try...except blocks when a case mismatch occurs. For mixed case lookups, this is >2x faster.
-    return _PROPELLANTS_LOOKUP.get(name) or _PROPELLANTS_LOOKUP.get(name.upper())
+    # Performance Optimization: Since _PROPELLANTS_LOOKUP contains exclusively uppercase keys,
+    # we can unconditionally upper() the input and use a single .get() call, which avoids
+    # evaluating the logical OR and multiple lookups.
+    return _PROPELLANTS_LOOKUP.get(name.upper())
